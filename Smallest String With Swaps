@@ -1,0 +1,45 @@
+class Solution(object):
+    def smallestStringWithSwaps(self, s, pairs):
+        """
+        :type s: str
+        :type pairs: List[List[int]]
+        :rtype: str
+        """
+        n = len(s)
+        parent = list(range(n))
+        rank = [0] * n
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        def union(x, y):
+            rx, ry = find(x), find(y)
+            if rx == ry:
+                return
+            if rank[rx] < rank[ry]:
+                rx, ry = ry, rx
+            parent[ry] = rx
+            if rank[rx] == rank[ry]:
+                rank[rx] += 1
+
+        
+        for a, b in pairs:
+            union(a, b)
+
+       
+        components = {}
+        for i in range(n):
+            root = find(i)
+            components.setdefault(root, []).append(i)
+
+       
+        result = list(s)
+        for indices in components.values():
+            chars = sorted(result[idx] for idx in indices)
+            for idx, ch in zip(indices, chars):
+                result[idx] = ch
+
+        return "".join(result)
