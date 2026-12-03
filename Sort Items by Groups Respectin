@@ -1,0 +1,59 @@
+from collections import defaultdict, deque
+
+
+class Solution(object):
+    def sortItems(self, n, m, group, beforeItems):
+        next_group_id = m
+        for i in xrange(n):
+            if group[i] == -1:
+                group[i] = next_group_id
+                next_group_id += 1
+
+        total_groups = next_group_id
+
+        item_graph = defaultdict(list)
+        item_in_degree = [0] * n
+
+        group_graph = defaultdict(list)
+        group_in_degree = [0] * total_groups
+
+        for curr in xrange(n):
+            curr_group = group[curr]
+            for prev in beforeItems[curr]:
+                item_graph[prev].append(curr)
+                item_in_degree[curr] += 1
+
+                prev_group = group[prev]
+                if prev_group != curr_group:
+                    group_graph[prev_group].append(curr_group)
+                    group_in_degree[curr_group] += 1
+
+        def topo_sort(nodes, adj, in_degree):
+            queue = deque([node for node in nodes if in_degree[node] == 0])
+            order = []
+            while queue:
+                u = queue.popleft()
+                order.append(u)
+                for v in adj[u]:
+                    in_degree[v] -= 1
+                    if in_degree[v] == 0:
+                        queue.append(v)
+            return order if len(order) == len(nodes) else []
+
+        sorted_groups = topo_sort(range(total_groups), group_graph, group_in_degree)
+        if not sorted_groups:
+            return []
+
+        sorted_items = topo_sort(range(n), item_graph, item_in_degree)
+        if not sorted_items:
+            return []
+
+        grouped_items = defaultdict(list)
+        for item in sorted_items:
+            grouped_items[group[item]].append(item)
+
+        result = []
+        for g in sorted_groups:
+            result.extend(grouped_items[g])
+
+        return result
