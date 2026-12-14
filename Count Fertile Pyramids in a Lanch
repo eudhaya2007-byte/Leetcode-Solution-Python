@@ -1,0 +1,30 @@
+class Solution(object):
+    def countPyramids(self, grid):
+        """
+        :type grid: List[List[int]]
+        :rtype: int
+        """
+
+        def count_downward(mat):
+            rows, cols = len(mat), len(mat[0])
+            dp = [[0] * cols for _ in range(rows)]
+            total = 0
+
+            for r in range(rows - 1, -1, -1):
+                for c in range(cols):
+                    if mat[r][c] == 1:
+                        if r + 1 < rows and 0 <= c - 1 and c + 1 < cols:
+                            dp[r][c] = 1 + min(
+                                dp[r + 1][c - 1], dp[r + 1][c], dp[r + 1][c + 1]
+                            )
+                        else:
+                            dp[r][c] = 1
+
+                        if dp[r][c] > 1:
+                            total += dp[r][c] - 1
+
+            return total
+
+        pyramids = count_downward(grid)
+        inverse_pyramids = count_downward(grid[::-1])
+        return pyramids + inverse_pyramids
