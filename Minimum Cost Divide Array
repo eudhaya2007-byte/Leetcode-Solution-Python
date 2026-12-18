@@ -1,0 +1,30 @@
+class Solution(object):
+    def minimumCost(self, nums, cost, k):
+        """
+        :type nums: List[int]
+        :type cost: List[int]
+        :type k: int
+        :rtype: int
+        """
+        n = len(nums)
+        
+        # Prefix sums for nums and cost
+        P = [0] * (n + 1)
+        C = [0] * (n + 1)
+        for i in range(n):
+            P[i + 1] = P[i] + nums[i]
+            C[i + 1] = C[i] + cost[i]
+        
+        dp = [float('inf')] * (n + 1)
+        dp[n] = 0
+        
+        for i in range(n - 1, -1, -1):
+            best = float('inf')
+            for r in range(i, n):
+                cur_cost = (P[r + 1] + k) * (C[r + 1] - C[i])
+                rem_cost = dp[r + 1] + k * (C[n] - C[r + 1])
+                if cur_cost + rem_cost < best:
+                    best = cur_cost + rem_cost
+            dp[i] = best
+            
+        return dp[0]
