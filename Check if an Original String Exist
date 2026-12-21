@@ -1,0 +1,88 @@
+class Solution(object):
+    def possiblyEquals(self, s1, s2):
+        """
+        :type s1: str
+        :type s2: str
+        :rtype: bool
+        """
+        n, m = len(s1), len(s2)
+
+        def get_lengths(s, idx):
+           
+            res = set()
+            
+            end = idx
+            val = 0
+            while end < len(s) and s[end].isdigit():
+                val = val * 10 + int(s[end])
+                end += 1
+            if end == idx:
+                return []
+
+            digits = s[idx:end]
+            k = len(digits)
+
+           
+            def backtrack(pos, cur_sum):
+                if pos == k:
+                    res.add((cur_sum, end))
+                    return
+                num = 0
+                for nxt in range(pos + 1, k + 1):
+                    num = num * 10 + int(digits[nxt - 1])
+                    backtrack(nxt, cur_sum + num)
+
+            backtrack(0, 0)
+            return list(res)
+
+        memo = {}
+
+        def dfs(i, j, diff):
+            if i == n and j == m:
+                return diff == 0
+
+            state = (i, j, diff)
+            if state in memo:
+                return memo[state]
+
+            ans = False
+
+           
+            if diff > 0 and j < m:
+                if s2[j].isdigit():
+                    for length, nxt_j in get_lengths(s2, j):
+                        if dfs(i, nxt_j, diff - length):
+                            ans = True
+                            break
+                else:
+                    ans = dfs(i, j + 1, diff - 1)
+
+            
+            elif diff < 0 and i < n:
+                if s1[i].isdigit():
+                    for length, nxt_i in get_lengths(s1, i):
+                        if dfs(nxt_i, j, diff + length):
+                            ans = True
+                            break
+                else:
+                    ans = dfs(i + 1, j, diff + 1)
+
+           
+            elif diff == 0:
+                if i < n and s1[i].isdigit():
+                    for length, nxt_i in get_lengths(s1, i):
+                        if dfs(nxt_i, j, diff + length):
+                            ans = True
+                            break
+                elif j < m and s2[j].isdigit():
+                    for length, nxt_j in get_lengths(s2, j):
+                        if dfs(i, nxt_j, diff - length):
+                            ans = True
+                            break
+                elif i < n and j < m and s1[i] == s2[j]:
+                    ans = dfs(i + 1, j + 1, 0)
+
+            memo[state] = ans
+            return ans
+
+        return dfs(0, 0, 0)
