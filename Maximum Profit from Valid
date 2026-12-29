@@ -1,0 +1,31 @@
+class Solution(object):
+    def maxProfit(self, n, edges, score):
+        """
+        :type n: int
+        :type edges: List[List[int]]
+        :type score: List[int]
+        :rtype: int
+        """
+        prereq_mask = [0] * n
+        for u, v in edges:
+            prereq_mask[v] |= 1 << u
+
+        size = 1 << n
+        NEG_INF = -10**30
+        dp = [NEG_INF] * size
+        dp[0] = 0
+
+        for mask in range(size):
+            cur = dp[mask]
+            if cur == NEG_INF:
+                continue
+            pos = mask.bit_count() + 1 if hasattr(mask, "bit_count") else bin(mask).count("1") + 1
+            for u in range(n):
+                bit = 1 << u
+                if (mask & bit) == 0 and (prereq_mask[u] & mask) == prereq_mask[u]:
+                    nxt = mask | bit
+                    cand = cur + score[u] * pos
+                    if cand > dp[nxt]:
+                        dp[nxt] = cand
+
+        return dp[size - 1]
